@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} — PMRCL{% endblock %}
+{% block content %}
+<div class="form-card confirm-card">
+  <div class="check" style="background:var(--saffron);">!</div>
+  <h3>Error {{ code }}</h3>
+  <p class="sub">{{ message }}</p>
+  <a class="btn btn-success" href="{{ url_for('index') }}">Back to Home</a>
+</div>
+{% endblock %}

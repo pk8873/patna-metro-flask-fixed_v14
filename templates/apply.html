@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Apply Online — PMRCL{% endblock %}
+{% block content %}
+<div class="form-card wide">
+  <h3>Online Application Form</h3>
+  <p class="sub">Recruitment 2026 — Application Fee ₹{{ config['APPLICATION_FEE'] }} (paid online)</p>
+
+  <form method="POST" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+
+    <h4 style="color:var(--navy);margin:8px 0 14px;">Personal Details</h4>
+    <div class="form-row">
+      <div class="form-group">{{ form.full_name.label }} {{ form.full_name(class="form-control") }}
+        {% for e in form.full_name.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group">{{ form.father_name.label }} {{ form.father_name(class="form-control") }}
+        {% for e in form.father_name.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">{{ form.dob.label }} {{ form.dob(class="form-control", type="date") }}
+        {% for e in form.dob.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group">{{ form.gender.label }} {{ form.gender(class="form-control") }}
+        {% for e in form.gender.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">{{ form.category.label }} {{ form.category(class="form-control") }}
+        {% for e in form.category.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group">{{ form.mobile.label }} {{ form.mobile(class="form-control", placeholder="10-digit mobile") }}
+        {% for e in form.mobile.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+    </div>
+    <div class="form-group">{{ form.email.label }} {{ form.email(class="form-control") }}
+      {% for e in form.email.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+    <div class="form-group">{{ form.address.label }} {{ form.address(class="form-control") }}
+      {% for e in form.address.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+
+    <h4 style="color:var(--navy);margin:18px 0 14px;">Education & Post</h4>
+    <div class="form-row">
+      <div class="form-group">{{ form.qualification.label }} {{ form.qualification(class="form-control") }}
+        {% for e in form.qualification.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group">{{ form.post_applied.label }} {{ form.post_applied(class="form-control") }}
+        {% for e in form.post_applied.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+    </div>
+
+    <h4 style="color:var(--navy);margin:18px 0 14px;">Documents</h4>
+    <div class="form-row">
+      <div class="form-group">{{ form.photo.label }} {{ form.photo(class="form-control") }}
+        {% for e in form.photo.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group">{{ form.signature.label }} {{ form.signature(class="form-control") }}
+        {% for e in form.signature.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+    </div>
+    <div class="form-group">{{ form.document.label }} {{ form.document(class="form-control") }}
+      {% for e in form.document.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+
+    <div class="checkbox-row" style="margin:18px 0;">
+      {{ form.declaration() }} {{ form.declaration.label }}
+    </div>
+    {% for e in form.declaration.errors %}<div class="error">{{ e }}</div>{% endfor %}
+
+    <div class="notice" style="margin-bottom:18px;">
+      You will be redirected to a secure Razorpay payment page to pay the application fee
+      of <b>₹{{ config['APPLICATION_FEE'] }}</b>. Your application is finalised only after a
+      successful payment.
+    </div>
+
+    {{ form.submit(class="btn btn-primary btn-lg btn-block") }}
+  </form>
+</div>
+{% endblock %}

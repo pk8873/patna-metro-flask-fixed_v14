@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — PMRCL{% endblock %}
+{% block content %}
+<section class="block">
+  <div class="container">
+    <div class="section-title"><h3>Admin Dashboard</h3></div>
+
+    <div id="push-bar"
+         style="background:#eef3ff;border:1px solid #4285f4;color:#174ea6;
+                padding:10px 14px;border-radius:6px;margin-bottom:16px;
+                display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <span><b>🔔 Local-device approvals:</b>
+        Enable browser notifications on this device to be alerted instantly
+        when a candidate uploads a payment receipt.</span>
+      <button id="enable-push-btn" type="button" class="btn btn-primary">
+        Enable push notifications
+      </button>
+      <span id="push-status" style="font-size:13px;color:#555;"></span>
+    </div>
+
+    {% set pending = applications | selectattr('approval_requested') | rejectattr('admin_approved') | rejectattr('admin_rejected') | list %}
+    {% if pending %}
+    <div class="section-title"><h4 style="margin-top:8px;">Pending Approvals ({{ pending|length }})</h4></div>
+    <div class="table-wrap" style="margin-bottom:18px;">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>App No.</th><th>Candidate</th><th>Mobile</th><th>Post</th>
+            <th>Amount</th><th>Receipt</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for a in pending %}
+          <tr>
+            <td><b>{{ a.application_no }}</b></td>
+            <td>{{ a.full_name }}<br><small>{{ a.email }}</small></td>
+            <td>{{ a.mobile }}</td>
+            <td>{{ a.post_applied }}</td>
+            <td>₹ {{ a.fee_amount }}</td>
+            <td>
+              {% if a.receipt_path %}
+                <a class="btn btn-ghost" target="_blank"
+                   href="{{ url_for('admin_view_receipt', application_id=a.id) }}">
+                  View receipt
+                </a>
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              <form method="POST" style="display:inline;"
+                    action="{{ url_for('admin_approve_app', application_id=a.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-success" type="submit">✓ Approve</button>
+              </form>
+              <form method="POST" style="display:inline;"
+                    action="{{ url_for('admin_reject_app', application_id=a.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-ghost" type="submit"
+                        style="background:#c0392b;color:#fff;">✗ Reject</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <form method="GET" class="filters">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search name, email, app no, mobile">
+      <select name="status">
+        <option value="">All statuses</option>
+        {% for s in ['Pending','Submitted','Failed'] %}
+          <option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-primary" type="submit">Filter</button>
+      <a class="btn btn-ghost" href="{{ url_for('admin') }}">Reset</a>
+    </form>
+
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>App No.</th><th>Name</th><th>Email</th><th>Mobile</th>
+            <th>Post</th><th>Status</th><th>Amount</th><th>Receipt</th>
+            <th>Approval</th><th>Submitted</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in applications %}
+          <tr>
+            <td><b>{{ a.application_no }}</b></td>
+            <td>{{ a.full_name }}</td>
+            <td>{{ a.email }}</td>
+            <td>{{ a.mobile }}</td>
+            <td>{{ a.post_applied }}</td>
+            <td><span class="badge {{ a.status|lower }}">{{ a.status }}</span></td>
+            <td>₹ {{ a.fee_amount }}</td>
+            <td>
+              {% if a.receipt_path %}
+                <a class="btn btn-ghost" target="_blank"
+                   href="{{ url_for('admin_view_receipt', application_id=a.id) }}">
+                  View receipt
+                </a>
+              {% else %}<span style="color:var(--muted);">—</span>{% endif %}
+            </td>
+            <td>
+              {% if a.admin_approved %}
+                <span class="badge submitted" style="background:#27ae60;color:#fff;">Approved</span>
+              {% elif a.admin_rejected %}
+                <span class="badge failed" style="background:#c0392b;color:#fff;">Rejected</span>
+              {% else %}
+                <span class="badge pending">Pending</span>
+              {% endif %}
+            </td>
+            <td>{{ a.created_at.strftime('%d %b %Y') }}</td>
+            <td>
+              {% if not a.admin_approved and not a.admin_rejected %}
+                <form method="POST" style="display:inline;"
+                      action="{{ url_for('admin_approve_app', application_id=a.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-success" type="submit">✓ Approve</button>
+                </form>
+                <form method="POST" style="display:inline;"
+                      action="{{ url_for('admin_reject_app', application_id=a.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-ghost" type="submit"
+                          style="background:#c0392b;color:#fff;">✗ Reject</button>
+                </form>
+              {% endif %}
+              {% if a.status == 'Submitted' %}
+                <form method="POST"
+                      action="{{ url_for('admin_resend_email', application_id=a.id) }}"
+                      style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-ghost">Resend Email</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+            <tr><td colspan="11" style="text-align:center;color:var(--muted);">No applications found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pagination.pages > 1 %}
+    <div class="pager">
+      {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if p %}
+          {% if p == pagination.page %}
+            <span class="current">{{ p }}</span>
+          {% else %}
+            <a href="{{ url_for('admin', page=p, q=q, status=status) }}">{{ p }}</a>
+          {% endif %}
+        {% else %}
+          <span>…</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+(function () {
+  var btn = document.getElementById('enable-push-btn');
+  var status = document.getElementById('push-status');
+  function setStatus(t) { if (status) status.textContent = t; }
+
+  function urlBase64ToUint8Array(b64) {
+    var padding = '='.repeat((4 - b64.length % 4) % 4);
+    var base64 = (b64 + padding).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(base64); var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; ++i) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    setStatus('Push not supported in this browser.');
+    if (btn) btn.disabled = true; return;
+  }
+
+  if (btn) btn.addEventListener('click', async function () {
+    try {
+      setStatus('Requesting permission…');
+      var perm = await Notification.requestPermission();
+      if (perm !== 'granted') { setStatus('Permission denied.'); return; }
+
+      var reg = await navigator.serviceWorker.register('/static/js/sw-push.js');
+      var keyResp = await fetch('/admin/push/public-key', {
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json' },
+        redirect: 'manual'
+      });
+      var ctype = (keyResp.headers.get('content-type') || '').toLowerCase();
+      if (keyResp.status === 401) {
+        setStatus('Session expired. Please sign in again as admin.');
+        setTimeout(function () { window.location.href = '/admin/login?next=' + encodeURIComponent(window.location.pathname); }, 1200);
+        return;
+      }
+      if (keyResp.status === 403) {
+        setStatus('This browser is not registered as the admin device. Reloading the dashboard to register it…');
+        setTimeout(function () { window.location.href = '/admin'; }, 1500);
+        return;
+      }
+      if (keyResp.type === 'opaqueredirect' || keyResp.redirected || !ctype.includes('application/json')) {
+        setStatus('Session expired. Please sign in again as admin.');
+        setTimeout(function () { window.location.href = '/admin/login?next=' + encodeURIComponent(window.location.pathname); }, 1200);
+        return;
+      }
+      if (!keyResp.ok) { setStatus('Failed to load VAPID key (' + keyResp.status + ').'); return; }
+      var keyText = await keyResp.text();
+      var keyData;
+      try { keyData = JSON.parse(keyText); }
+      catch (e) { setStatus('Unexpected server response. Please reload and try again.'); return; }
+      if (!keyData.key) { setStatus('VAPID keys not configured. Run: flask gen-vapid'); return; }
+
+      var sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(keyData.key),
+      });
+
+      var resp = await fetch('/admin/push/subscribe', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(sub),
+        redirect: 'manual'
+      });
+      if (resp.status === 401) {
+        setStatus('Session expired. Please sign in again as admin.');
+        setTimeout(function () { window.location.href = '/admin/login?next=' + encodeURIComponent(window.location.pathname); }, 1200);
+        return;
+      }
+      if (resp.status === 403) {
+        setStatus('This browser is not registered as the admin device. Reloading the dashboard to register it…');
+        setTimeout(function () { window.location.href = '/admin'; }, 1500);
+        return;
+      }
+      if (resp.type === 'opaqueredirect' || resp.redirected) {
+        setStatus('Session expired. Please sign in again as admin.');
+        setTimeout(function () { window.location.href = '/admin/login?next=' + encodeURIComponent(window.location.pathname); }, 1200);
+        return;
+      }
+      if (resp.ok) setStatus('✓ Subscribed on this device.');
+      else {
+        var detail = '';
+        try {
+          var j = await resp.json();
+          if (j && (j.detail || j.error)) detail = ' — ' + (j.detail || j.error);
+        } catch (_) {}
+        setStatus('Subscribe failed (' + resp.status + ')' + detail);
+      }
+    } catch (e) {
+      setStatus('Error: ' + (e && e.message ? e.message : e));
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Patna Metro Rail Corporation Ltd. — Recruitment Portal{% endblock %}</title>
+  <meta name="description" content="Patna Metro Rail Corporation Ltd. (PMRCL) Recruitment Portal — Government of Bihar. Apply online for metro rail vacancies 2026.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23FF6B1A'/%3E%3Ctext x='32' y='42' font-size='34' text-anchor='middle' fill='white' font-family='Arial'%3E🚇%3C/text%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+<div class="tricolor"></div>
+
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-logo">🚇</span>
+      <span class="brand-text">
+        <h1>Patna Metro Rail Corporation Ltd.</h1>
+        <p>Government of Bihar <span>|</span> Official Recruitment Portal</p>
+      </span>
+    </a>
+  </div>
+</header>
+
+<nav class="site-nav">
+  <div class="container nav-row">
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Home</a>
+      <a href="{{ url_for('about') }}" class="{{ 'active' if request.endpoint == 'about' }}">About</a>
+      <a href="{{ url_for('vacancies') }}" class="{{ 'active' if request.endpoint == 'vacancies' }}">Vacancies</a>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">My Applications</a>
+        <a href="{{ url_for('apply') }}" class="{{ 'active' if request.endpoint == 'apply' }}">Apply</a>
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('admin') }}" class="{{ 'active' if request.endpoint == 'admin' }}">Admin</a>
+        {% endif %}
+      {% endif %}
+    </div>
+    <div class="nav-cta">
+      {% if current_user.is_authenticated %}
+        <span style="color:#c7d2e8;align-self:center;font-size:13.5px;">Hi, {{ current_user.full_name.split()[0] }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline">Logout</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-primary">Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-success">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<div class="ticker-wrap">
+  <div class="ticker">
+    {% for item in ticker_items %}<span>{{ item }}</span>{% endfor %}
+    {% for item in ticker_items %}<span>{{ item }}</span>{% endfor %}
+  </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flashes">
+      {% for category, msg in messages %}
+        <div class="flash {{ category }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <h5>© {{ current_year }} Patna Metro Rail Corporation Ltd.</h5>
+    <p>Ministry of Housing and Urban Affairs · Government of India</p>
+    <p class="disc">
+      Disclaimer: This is an <b>UNOFFICIAL DEMO</b> recruitment portal interface for
+      educational purposes only. It is not affiliated with Patna Metro Rail
+      Corporation, the Government of Bihar, or any government authority.
+      Do not submit real personal information or make real payments here.
+    </p>
+  </div>
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

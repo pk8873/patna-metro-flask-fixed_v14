@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Current Vacancies — PMRCL{% endblock %}
+{% block content %}
+<section class="block">
+  <div class="container">
+    <div class="section-title">
+      <span class="pill" style="background:#FFE4D2;color:var(--saffron);">Recruitment 2026</span>
+      <h3 style="margin-top:14px;">Current Vacancies — 2026</h3>
+      <p style="color:var(--muted);">Patna Metro Rail Corporation Limited (PMRCL)<br>
+        Advertisement No: PMRC/HR/2026/01 · Last Updated: March 2026</p>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <p style="margin:0;color:var(--muted);">PMRCL invites applications from eligible and motivated candidates
+      for various posts under its ongoing metro rail project. Carefully read all eligibility
+      criteria, job responsibilities, and selection procedures before applying. Only applications
+      submitted through the official portal will be considered.</p>
+    </div>
+
+    <div class="cards">
+      {% set vacancies = [
+        {'title':'Supervisor (Operation)','posts':'450','salary':'₹22,000/Month','edu':'12th Pass / Intermediate','age':'18 – 35 Years','dept':'Operations','desc':'Oversee station operations, manage passenger flow, ensure safety compliance, and coordinate with metro staff for crowd management.','loc':'📍 Metro Stations across Patna'},
+        {'title':'Maintenance Technician','posts':'620','salary':'₹18,000/Month','edu':'10th Pass + ITI (Preferred)','age':'18 – 38 Years','dept':'Technical Maintenance','desc':'Maintain metro infrastructure, inspect equipment, and ensure proper functioning of electrical and mechanical systems.','loc':'📍 Depots, Control Rooms & Track Lines'},
+        {'title':'Ticket Checker / Host','posts':'210','salary':'₹20,000/Month','edu':'12th Pass','age':'18 – 30 Years','dept':'Customer Service','desc':'Verify tickets, assist passengers, and maintain discipline at stations to ensure smooth operations.','loc':'📍 Ticket Counters & Platforms'}
+      ] %}
+      {% for v in vacancies %}
+      <div class="card vacancy-card">
+        <div class="ribbon">OPEN: {{ v.posts }} POSTS</div>
+        <div class="body">
+          <h4>{{ v.title }}</h4>
+          <ul>
+            <li><b>Salary:</b> {{ v.salary }}</li>
+            <li><b>Education:</b> {{ v.edu }}</li>
+            <li><b>Age Limit:</b> {{ v.age }}</li>
+            <li><b>Department:</b> {{ v.dept }}</li>
+          </ul>
+          <p class="desc">{{ v.desc }}</p>
+          <p class="loc">{{ v.loc }}</p>
+          <a class="btn btn-success btn-block" href="{{ url_for('apply') if current_user.is_authenticated else url_for('login', next=url_for('apply')) }}">Apply Now</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="cards" style="margin-top:30px;grid-template-columns:1fr 1fr;">
+      <div class="card">
+        <h4>Selection Process</h4>
+        <ul style="padding-left:18px;color:var(--text);">
+          <li>✔ Written Examination</li>
+          <li>✔ Skill Test (if applicable)</li>
+          <li>✔ Document Verification</li>
+        </ul>
+        <p style="color:var(--muted);font-size:14px;">Final selection will be strictly based on merit and eligibility criteria.</p>
+      </div>
+      <div class="card">
+        <h4>Important Instructions</h4>
+        <ul style="padding-left:18px;color:var(--text);">
+          <li>✔ Ensure all details in the application form are correct.</li>
+          <li>✔ Upload valid documents only.</li>
+          <li>✔ Regularly check the portal for updates.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="notice">
+      <b>⚠ Important Notice:</b> PMRCL does not authorize any agents or third parties for
+      recruitment. Apply only through the official portal.
+    </div>
+  </div>
+</section>
+{% endblock %}

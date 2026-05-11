@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Candidate Login — PMRCL{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h3>Candidate Login</h3>
+  <p class="sub">Sign in to continue your PMRCL application</p>
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.email.label }}
+      {{ form.email(class="form-control", placeholder="you@example.com") }}
+      {% for e in form.email.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="form-group">
+      {{ form.password.label }}
+      {{ form.password(class="form-control", placeholder="••••••••") }}
+      {% for e in form.password.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="checkbox-row" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span>{{ form.remember() }} {{ form.remember.label }}</span>
+      <a href="{{ url_for('forgot_password') }}" style="font-size:14px;">Forgot password?</a>
+    </div>
+    {{ form.submit(class="btn btn-success btn-block btn-lg") }}
+  </form>
+  <p style="text-align:center;margin-top:18px;font-size:14px;color:var(--muted);">
+    New candidate? <a href="{{ url_for('register') }}"><b>Register here</b></a>
+  </p>
+</div>
+{% endblock %}

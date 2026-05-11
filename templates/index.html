@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+  <div class="container">
+    <span class="pill">Recruitment Drive 2026</span>
+    <h2>Patna Metro Rail Project 🚇</h2>
+    <p>An initiative by the Government of Bihar to provide modern, safe, and efficient
+       urban transportation — and to create thousands of careers along the way.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('vacancies') }}">View Vacancies →</a>
+      <a class="btn btn-outline btn-lg" href="{{ url_for('register') }}">Register to Apply</a>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat"><div class="num">1,280+</div><div class="lbl">Total Vacancies</div></div>
+      <div class="stat"><div class="num">₹250</div><div class="lbl">Application Fee</div></div>
+      <div class="stat"><div class="num">3</div><div class="lbl">Job Categories</div></div>
+      <div class="stat"><div class="num">100%</div><div class="lbl">Online Process</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="container">
+    <div class="section-title"><h3>About Patna Metro</h3></div>
+    <div class="cards">
+      <div class="card">
+        <div class="icon">🏗️</div>
+        <h4>Modern Infrastructure</h4>
+        <p>A flagship initiative transforming urban mobility in Bihar with reliable public transport.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🛡️</div>
+        <h4>Project Highlights</h4>
+        <p>High-speed metro, advanced safety systems, surveillance, and green operations.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🗺️</div>
+        <h4>City-wide Connectivity</h4>
+        <p>Major corridors connecting residential, commercial, and educational hubs.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🌱</div>
+        <h4>Eco-friendly</h4>
+        <p>Reducing pollution and travel time while improving the citizens' quality of life.</p>
+      </div>
+      <div class="card">
+        <div class="icon">💼</div>
+        <h4>Career Opportunities</h4>
+        <p>Large-scale employment across engineering, operations, administration & maintenance.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🚀</div>
+        <h4>Future Vision</h4>
+        <p>Building a smart, connected, sustainable city — metro as the backbone of urban transport.</p>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:30px;">
+      <a class="btn btn-success btn-lg" href="{{ url_for('apply') if current_user.is_authenticated else url_for('register') }}">Apply for Jobs</a>
+    </div>
+
+    <div class="notice">
+      <b>⚠ Important Notice:</b> PMRCL does not authorize any agents or third parties for
+      recruitment. Apply only through the official portal.
+    </div>
+  </div>
+</section>
+
+{% endblock %}

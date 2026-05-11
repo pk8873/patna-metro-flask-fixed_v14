@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+{% block title %}Pay Application Fee — PMRCL{% endblock %}
+{% block content %}
+<div class="form-card pv-card">
+  <h3>Pay Application Fee</h3>
+  <p class="sub">Application No: <b>{{ application.application_no }}</b></p>
+
+  <div class="table-wrap" style="margin-bottom:18px;">
+    <table class="data">
+      <tr><th>Candidate</th><td>{{ application.full_name }}</td></tr>
+      <tr><th>Post Applied</th><td>{{ application.post_applied }}</td></tr>
+      <tr><th>Amount Due</th><td><b>₹ {{ application.fee_amount }}.00</b></td></tr>
+      <tr><th>Status</th>
+        <td>
+          {% if application.payment_verified %}
+            <span class="badge success">Payment Verified ✓</span>
+          {% elif application.admin_rejected %}
+            <span class="badge" style="background:#c0392b;color:#fff;">Rejected</span>
+          {% else %}
+            <span class="badge pending">{{ application.status }} — Awaiting Payment</span>
+          {% endif %}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="notice" style="background:#fff8e1;border:1px solid #f0ad4e;color:#7a4d00;
+       padding:12px 14px;border-radius:6px;margin:0 0 16px;">
+    <b>⚠ Mandatory:</b> On the Razorpay payment page you MUST type your
+    Application No <b style="font-size:15px;">{{ application.application_no }}</b>
+    in the <i>“Description / Note”</i> (or <i>“Payment for”</i>) field before paying.
+    <br>Without this, our system cannot link your payment to your application
+    and your form will <b>not</b> be submitted automatically.
+  </div>
+
+  <ol style="margin:0 0 18px 18px;line-height:1.7;">
+    <li>Click <b>Pay Now</b> to open the secure Razorpay payment page in a new tab.</li>
+    <li>Pay <b>exactly ₹{{ application.fee_amount }}</b> via UPI / Card / Netbanking / Wallet.</li>
+    <li><b>Return to this page and upload the Razorpay payment receipt
+        within 5 minutes.</b> This is mandatory. If the receipt is not
+        uploaded in time, your application will be <b>automatically rejected</b>.</li>
+    <li>The site administrator will verify the receipt and approve your submission.
+        Once approved, the <b>Submit Application</b> button will be unlocked.</li>
+  </ol>
+
+  <a id="rzp-pay-link"
+     href="{{ razorpay_link }}"
+     target="_blank" rel="noopener"
+     class="btn btn-primary btn-lg btn-block">
+    Pay ₹{{ application.fee_amount }} via Razorpay
+  </a>
+
+  <hr style="margin:22px 0;">
+
+  {# -------------------- MANDATORY RECEIPT UPLOAD + 5-MIN COUNTDOWN -------------------- #}
+  <div id="receipt-upload-card"
+       style="border:2px solid #c0392b;background:#fff5f5;border-radius:8px;
+              padding:16px 18px;margin-bottom:18px;
+              {% if not application.pay_clicked_at or application.receipt_uploaded_at or application.admin_approved or application.admin_rejected %}display:none;{% endif %}">
+    <h4 style="margin:0 0 8px;color:#c0392b;">
+      📎 Upload Payment Receipt <span style="color:#c0392b;">(Mandatory)</span>
+    </h4>
+    <p style="margin:0 0 10px;color:#7a1d12;">
+      You MUST upload the Razorpay payment receipt (screenshot or PDF) within
+      the time remaining below. If you don't, this application will be
+      <b>automatically rejected</b>.
+    </p>
+
+    <div id="receipt-countdown-wrap"
+         style="background:#fff;border:1px solid #c0392b;border-radius:6px;
+                padding:10px 14px;margin-bottom:12px;text-align:center;">
+      <div style="font-size:13px;color:#555;margin-bottom:4px;">Time remaining to upload receipt</div>
+      <div id="receipt-countdown"
+           style="font-size:28px;font-weight:bold;color:#c0392b;font-variant-numeric:tabular-nums;">
+        05:00
+      </div>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('upload_payment_receipt', application_id=application.id) }}"
+          enctype="multipart/form-data"
+          autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="receipt-file" style="display:block;font-weight:600;margin-bottom:6px;">
+        Select payment receipt file (PNG / JPG / PDF, max 12 MB) <span style="color:#c0392b;">*</span>
+      </label>
+      <input id="receipt-file" type="file" name="receipt"
+             accept=".png,.jpg,.jpeg,.pdf" required
+             style="display:block;margin-bottom:12px;">
+      <button type="submit" class="btn btn-primary btn-lg btn-block">
+        ⬆ Upload Payment Receipt Now
+      </button>
+    </form>
+  </div>
+
+  <div id="receipt-uploaded-note"
+       class="notice"
+       style="background:#e7f7ec;border:1px solid #5cb85c;color:#2d7a3a;
+              padding:10px 14px;border-radius:6px;margin-bottom:14px;
+              {% if not application.receipt_uploaded_at or application.admin_approved or application.admin_rejected %}display:none;{% endif %}">
+    <b>✓ Receipt uploaded.</b> Your Razorpay payment receipt has been received
+    and forwarded to the site administrator for verification.
+  </div>
+
+  <h4 style="margin-bottom:10px;">Payment Confirmation</h4>
+
+  {# ---------------- States: pending / awaiting-approval / approved / rejected ---------------- #}
+
+  <div id="pay-status-pending"
+       class="notice pv-notice"
+       {% if application.pay_clicked_at or application.approval_requested or application.admin_approved or application.admin_rejected %}style="display:none;"{% endif %}>
+    <b>Step 1:</b> Click the <b>Pay ₹{{ application.fee_amount }} via Razorpay</b> button above.<br>
+    <b>Step 2:</b> After paying, return here and <b>upload the Razorpay receipt within 5 minutes</b>.<br>
+    <b>Step 3:</b> The administrator will verify your receipt and approve your submission. The
+    <b>Submit Application</b> button below will then unlock.
+  </div>
+
+  <div id="pay-status-waiting-approval"
+       class="notice"
+       style="background:#e8f0fe;border:1px solid #4285f4;color:#174ea6;
+              padding:12px 14px;border-radius:6px;margin-bottom:14px;
+              {% if not application.receipt_uploaded_at or application.admin_approved or application.admin_rejected %}display:none;{% endif %}">
+    <b>⏳ Waiting for administrator approval.</b><br>
+    Your receipt has been forwarded to the site administrator. This page will
+    refresh automatically — please keep it open.
+  </div>
+
+  <div id="pay-status-rejected"
+       class="notice"
+       style="background:#fdecea;border:1px solid #c0392b;color:#7a1d12;
+              padding:12px 14px;border-radius:6px;margin-bottom:14px;
+              {% if not application.admin_rejected %}display:none;{% endif %}">
+    <b>✗ Application rejected.</b><br>
+    Either the 5-minute receipt-upload window expired, or the administrator
+    did not approve your submission. Please contact support if you believe
+    this is a mistake.
+  </div>
+
+  <div id="pay-status-ok"
+       class="notice"
+       style="background:#e7f7ec;border:1px solid #5cb85c;color:#2d7a3a;
+              padding:10px 14px;border-radius:6px;margin-bottom:14px;
+              {% if not application.admin_approved %}display:none;{% endif %}">
+    <b>✓ Approved by administrator.</b>
+    You can now submit your application.
+  </div>
+
+  <form method="POST"
+        action="{{ url_for('payment_done', application_id=application.id) }}"
+        autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button id="generate-receipt-btn"
+            type="submit"
+            class="btn btn-success btn-lg btn-block"
+            {% if not application.admin_approved %}disabled
+            style="opacity:0.55;cursor:not-allowed;"
+            title="Locked — waiting for administrator approval"{% endif %}>
+      {% if application.admin_approved %}
+        ✓ I have completed the payment — Submit Application
+      {% elif application.admin_rejected %}
+        🔒 Submission rejected
+      {% elif application.receipt_uploaded_at %}
+        🔒 Waiting for administrator approval…
+      {% elif application.pay_clicked_at %}
+        🔒 Upload payment receipt above to proceed
+      {% else %}
+        🔒 Click "Pay via Razorpay" first
+      {% endif %}
+    </button>
+  </form>
+
+  <p class="help" style="text-align:center;margin-top:14px;">
+    Secure payment processed by Razorpay. Card / UPI / Netbanking supported.
+  </p>
+</div>
+
+{% if not application.admin_approved and not application.admin_rejected %}
+<script>
+(function () {
+  var appId       = "{{ application.id }}";
+  var csrfToken   = "{{ csrf_token() }}";
+  var clickUrl    = "{{ url_for('payment_click', application_id=application.id) }}";
+  var statusUrl   = "{{ url_for('payment_status', application_id=application.id) }}";
+
+  var payLink        = document.getElementById('rzp-pay-link');
+  var btn            = document.getElementById('generate-receipt-btn');
+  var pending        = document.getElementById('pay-status-pending');
+  var waiting        = document.getElementById('pay-status-waiting-approval');
+  var rejected       = document.getElementById('pay-status-rejected');
+  var okBox          = document.getElementById('pay-status-ok');
+  var uploadCard     = document.getElementById('receipt-upload-card');
+  var uploadedNote   = document.getElementById('receipt-uploaded-note');
+  var countdownEl    = document.getElementById('receipt-countdown');
+
+  function show(el)  { if (el) el.style.display = 'block'; }
+  function hide(el)  { if (el) el.style.display = 'none'; }
+
+  function fmt(sec) {
+    if (sec < 0) sec = 0;
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+  }
+
+  function showUpload(secondsRemaining) {
+    hide(pending); hide(waiting); hide(rejected); hide(okBox); hide(uploadedNote);
+    show(uploadCard);
+    if (countdownEl) countdownEl.textContent = fmt(secondsRemaining);
+    if (btn) {
+      btn.disabled = true;
+      btn.style.opacity = '0.55';
+      btn.style.cursor  = 'not-allowed';
+      btn.innerHTML = '🔒 Upload payment receipt above to proceed';
+    }
+  }
+
+  function showWaiting() {
+    hide(pending); hide(rejected); hide(okBox); hide(uploadCard);
+    show(uploadedNote); show(waiting);
+    if (btn) {
+      btn.disabled = true;
+      btn.style.opacity = '0.55';
+      btn.style.cursor  = 'not-allowed';
+      btn.innerHTML = '🔒 Waiting for administrator approval…';
+    }
+  }
+
+  function showRejected() {
+    hide(pending); hide(waiting); hide(okBox); hide(uploadCard); hide(uploadedNote);
+    show(rejected);
+    if (btn) {
+      btn.disabled = true;
+      btn.style.opacity = '0.55';
+      btn.style.cursor  = 'not-allowed';
+      btn.innerHTML = '🔒 Submission rejected';
+    }
+  }
+
+  function showApproved() {
+    hide(pending); hide(waiting); hide(rejected); hide(uploadCard);
+    show(okBox);
+    if (btn) {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btn.style.cursor  = 'pointer';
+      btn.removeAttribute('title');
+      btn.innerHTML = '✓ I have completed the payment — Submit Application';
+    }
+  }
+
+  function notifyClick() {
+    return fetch(clickUrl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'X-CSRFToken': csrfToken },
+    }).catch(function () { /* ignore */ });
+  }
+
+  function applyState(data) {
+    if (data.admin_approved)       { showApproved(); return; }
+    if (data.admin_rejected)       { showRejected(); return; }
+    if (data.receipt_uploaded)     { showWaiting();  return; }
+    if (data.pay_clicked) {
+      var remaining = typeof data.seconds_remaining === 'number'
+        ? data.seconds_remaining : 0;
+      if (remaining <= 0) { showRejected(); return; }
+      showUpload(remaining);
+      return;
+    }
+  }
+
+  function poll() {
+    fetch(statusUrl, { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(applyState)
+      .catch(function () { /* ignore */ });
+  }
+
+  if (payLink) {
+    payLink.addEventListener('click', function () {
+      setTimeout(function () {
+        notifyClick().then(poll);
+      }, 600);
+    });
+  }
+
+  // Hard guard: block Submit form while button is locked.
+  var submitForm = btn ? btn.closest('form') : null;
+  if (submitForm) {
+    submitForm.addEventListener('submit', function (e) {
+      if (btn && btn.disabled) {
+        e.preventDefault();
+        alert('The Submit Application button is locked. Complete the receipt upload and wait for administrator approval.');
+      }
+    });
+  }
+
+  // Initial state + poll every 2 seconds (so the countdown stays tight).
+  poll();
+  setInterval(poll, 2000);
+})();
+</script>
+{% endif %}
+{% endblock %}

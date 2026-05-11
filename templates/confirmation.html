@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Application Confirmed — PMRCL{% endblock %}
+{% block content %}
+<div class="form-card confirm-card">
+  <div class="check">✓</div>
+  <h3>Application Submitted Successfully</h3>
+  <p class="sub">Your payment has been received and your application is confirmed.</p>
+
+  {% if email_sent %}
+    <div class="flash success" style="margin:14px 0;">
+      A professional confirmation email with your PDF receipt has been sent to
+      <b>{{ application.email }}</b>. Please check your inbox (and spam folder).
+    </div>
+  {% else %}
+    <div class="flash warning" style="margin:14px 0;">
+      Your application is submitted. The confirmation email is being processed
+      and will reach <b>{{ application.email }}</b> shortly.
+    </div>
+  {% endif %}
+
+  <div class="table-wrap" style="text-align:left;margin:18px 0;">
+    <table class="data">
+      <tr><th>Application No.</th><td><b>{{ application.application_no }}</b></td></tr>
+      <tr><th>Candidate</th><td>{{ application.full_name }}</td></tr>
+      <tr><th>Post Applied</th><td>{{ application.post_applied }}</td></tr>
+      <tr><th>Amount Paid</th><td>₹ {{ application.fee_amount }}.00</td></tr>
+      <tr><th>Payment ID</th><td>{{ application.razorpay_payment_id }}</td></tr>
+      <tr><th>Paid On</th>
+        <td>{% if application.paid_at %}{{ application.paid_at.strftime('%d %b %Y, %H:%M') }}{% else %}—{% endif %}</td>
+      </tr>
+      <tr><th>Status</th><td><span class="badge submitted">{{ application.status }}</span></td></tr>
+    </table>
+  </div>
+
+  <p class="help" style="margin:14px 0;">
+    Your PDF receipt has been emailed to you. You can also download it
+    directly using the button below.
+  </p>
+
+  {% if application.payment_verified and application.admin_approved %}
+    <a class="btn btn-primary btn-lg" href="{{ url_for('download_receipt_pdf', application_id=application.id) }}">
+      ⬇ Download PDF Receipt
+    </a>
+  {% endif %}
+  <a class="btn btn-ghost btn-lg" href="{{ url_for('dashboard') }}">Go to Dashboard</a>
+</div>
+{% endblock %}

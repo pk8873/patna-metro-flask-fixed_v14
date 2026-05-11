@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My Applications — PMRCL{% endblock %}
+{% block content %}
+<section class="block">
+  <div class="container">
+    <div class="section-title"><h3>My Applications</h3></div>
+
+    {% if applications %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>App No.</th><th>Post</th><th>Submitted</th><th>Status</th><th>Amount</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for a in applications %}
+          <tr>
+            <td><b>{{ a.application_no }}</b></td>
+            <td>{{ a.post_applied }}</td>
+            <td>{{ a.created_at.strftime('%d %b %Y') }}</td>
+            <td><span class="badge {{ a.status|lower }}">{{ a.status }}</span></td>
+            <td>₹ {{ a.fee_amount }}</td>
+            <td>
+              {% if a.status == 'Submitted' %}
+                <a class="btn btn-ghost" href="{{ url_for('confirmation', application_id=a.id) }}">View</a>
+                {% if a.payment_verified and a.admin_approved %}
+                  <a class="btn btn-primary" href="{{ url_for('download_receipt_pdf', application_id=a.id) }}">Download PDF</a>
+                {% endif %}
+              {% else %}
+                <a class="btn btn-primary" href="{{ url_for('checkout', application_id=a.id) }}">Pay Now</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="card" style="text-align:center;">
+        <p>You have not submitted any applications yet.</p>
+        <a class="btn btn-success" href="{{ url_for('apply') }}">Apply Now</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
